@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "settings": {
     "unlockAllLevels": 1,
     "invulnTime": 1,
@@ -3359,6 +3359,55 @@
         "text": "",
         "label": "",
         "shake": 0
+      }
+    ]
+  },
+  "enemyStates": {
+    "states": [
+      {
+        "id": "slow",
+        "name": "减速",
+        "desc": "两级减速：减速幅度 >= 阈值(50%) 为重（大雪），< 阈值 为轻（小雪）。减速只降移速、连续平滑不卡帧；两档共用落雪与身后残影轨迹。",
+        "speedMul": 0.42,
+        "duration": 2.6,
+        "easeIn": 0.18,
+        "easeOut": 0.3,
+        "tint": "#9fe8e0",
+        "tintStrength": 0.28,
+        "frost": 0.35,
+        "trailCut": 0.8,
+        "crystalCount": 8,
+        "crystalSpin": 0.6,
+        "snowLightSize": 1.5,
+        "snowLightFall": 22,
+        "snowHeavyFall": 52,
+        "threshold": 50,
+        "lightSpeed": 0.75,
+        "heavyTint": "#4a8fd8",
+        "heavyShell": 0.85,
+        "heavyCrystal": 16,
+        "heavyShard": 4.5,
+        "trigger": "normalBulletHit",
+        "stackPct": 20,
+        "stackMax": 5,
+        "debuffTime": 3.0,
+        "trailOn": 1,
+        "trailN": 7,
+        "trailLife": 0.55,
+        "trailAlpha": 0.42,
+        "trailDrag": 4,
+        "trailSquash": 0.55,
+        "frzOn": 1,
+        "frzAt": 5,
+        "frzTime": 2.0,
+        "frzIn": 0.35,
+        "frzColor": "#a8e8ff",
+        "frzBody": 0.55,
+        "frzShard": 12,
+        "frzShardN": 6,
+        "frzCrack": 0.7,
+        "frzBreath": 0.35,
+        "frzFrost": 10
       }
     ]
   }
