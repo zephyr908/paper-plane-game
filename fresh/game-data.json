@@ -706,6 +706,72 @@
   },
   "hexes": [
     {
+      "id": "hex_weapon_0",
+      "name": "普通机枪弹",
+      "quality": 3,
+      "damage": 0,
+      "rate": 0,
+      "bullets": 0,
+      "move": 0,
+      "armor": 0,
+      "desc": "切换主武器：严格竖直直线、无散布、无追踪"
+    },
+    {
+      "id": "hex_weapon_1",
+      "name": "叶绿弹（跟踪）",
+      "quality": 3,
+      "damage": 0,
+      "rate": 0,
+      "bullets": 0,
+      "move": 0,
+      "armor": 0,
+      "desc": "切换主武器：出膛锁一个目标、曲线追踪、绿色流星尾"
+    },
+    {
+      "id": "hex_weapon_2",
+      "name": "终极棱镜",
+      "quality": 3,
+      "damage": 0,
+      "rate": 0,
+      "bullets": 0,
+      "move": 0,
+      "armor": 0,
+      "desc": "切换主武器：六道彩虹收拢成一道贯穿全屏的大激光"
+    },
+    {
+      "id": "hex_weapon_3",
+      "name": "弹射弹",
+      "quality": 3,
+      "damage": 0,
+      "rate": 0,
+      "bullets": 0,
+      "move": 0,
+      "armor": 0,
+      "desc": "切换主武器：命中不销毁、甩向下一架敌机，留锯齿电弧"
+    },
+    {
+      "id": "hex_weapon_4",
+      "name": "火枪弹",
+      "quality": 3,
+      "damage": 0,
+      "rate": 0,
+      "bullets": 0,
+      "move": 0,
+      "armor": 0,
+      "desc": "切换主武器：慢装填大铅丸、枪口焰与白烟、可贯穿"
+    },
+    {
+      "id": "hex_weapon_5",
+      "name": "激光武器",
+      "quality": 3,
+      "damage": 0,
+      "rate": 0,
+      "bullets": 0,
+      "move": 0,
+      "armor": 0,
+      "desc": "切换主武器：蓄力 → 向前伸展 → 满束 → 收束淡出的细直线"
+    },
+    {
       "id": "hex_power",
       "name": "高爆弹头",
       "quality": 1,
