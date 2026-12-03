@@ -6,10 +6,10 @@
      F171：三栏断点与布局都只在本页定义；iframe 容器用 100vw 对齐本页 viewport 宽度。
      F175：新增 G 激光武器页签（阶段一）。页签 / 控件 / 绘制 / 参数 / 适用性全在本页，
      编辑器的「特效预览」iframe 自动同步，两边仍是同一份 DOM，不在 editor.html 复制内容。 -->
-<head>
-<meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="robots" content="noindex,nofollow,noarchive">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>特效预览 · 全局 / 终极棱镜 / 普通弹 / 叶绿弹 / 弹射弹 / 火枪弹 / 激光武器</title>
 <style>
@@ -172,7 +172,7 @@
     <select id="slotSelect" title="方案下拉（切换）：列出所有已保存的方案（名字 · 保存时间）。选中任意一套就立刻载入它的全部参数，等于切换方案，刷新后仍停在这一套；选「＋ 新建一套」表示下次保存要新建，不会动当前画面。方案存在浏览器本地，换电脑 / 换浏览器不会带过去。">
       <option value="__new__">＋ 新建一套</option>
     </select>
-    <button id="saveParams" class="primary" title="保存当前参数：把全部控件（含当前特效页签）以及七个页签各自的通用参数一起存成一套自定义命名的方案；下拉选中已有方案时是覆盖它，选「＋ 新建一套」时是新增一套，套数不限。刷新 / 关掉再开 / 后续改版都会自动读回正在用的那套，切方案时七份通用参数一起回来；新版本只给新增控件补默认值，不会重置你已保存的字段。旧方案没有分特效数据时，各特效沿用它原来那组通用值。与编辑器顶部「保存 (Ctrl+S)」写游戏数据是两套独立存储。">保存当前参数</button>
+    <button id="saveParams" class="primary" title="保存当前参数：把全部控件（含当前特效页签）以及七个页签各自的通用参数一起存成一套自定义命名的方案；下拉选中已有方案时是覆盖它，选「＋ 新建一套」时是新增一套，套数不限。刷新 / 关掉再开 / 后续改版都会自动读回正在用的那套，切方案时七份通用参数一起回来；新版本只给新增控件补默认值，不会重置你已保存的字段。旧方案没有分特效数据时，各特效沿用它原来那组通用值。保存后同一份参数会同步进游戏（写进 game-data.json 的 vfxParams 节），不用再点编辑器顶部「保存」。">保存当前参数</button>
     <button id="deleteSlot" title="删除这套：只删下拉里当前选中的那一套，其它方案全部保留；当前画面上的参数不会被清掉，刷新后仍在（只是不再归属任何方案）。没选中具体方案时按钮是灰的。">删除这套</button>
     <button id="resetParams" title="恢复默认：把七个页签恢复成页面里写的默认值、画布切回普通弹，并清掉「当前正在用哪套」的标记；已保存的各套方案一套都不删，随时可从下拉切回来。只影响这套预览参数，不动 game-data.json，也不影响游戏本体。">恢复默认</button>
     <span class="tag" id="saveState" title="当前参数状态：正在用哪一套方案、是否已保存、以及保存时间">未保存 · 当前为默认值</span>
@@ -3849,6 +3849,23 @@
     for (const id of SELECTS.concat(RANGES)) p[id] = document.getElementById(id).value;
     return p;
   }
+  // F194：参数真源出口。ts 用 Date.now()，让游戏能在「发布时带上的那份」与
+  // 「本机刚保存的那份」之间挑最新，不会互相覆盖。
+  const GAME_PARAMS_KEY = 'vfx-preview.game.v1';
+  function publishGameParams(params, source) {
+    const payload = { schema: 1, ts: Date.now(), source: source || 'editor',
+                      params: Object.assign({}, params) };
+    try {
+      const st = store();
+      if (st) st.setItem(GAME_PARAMS_KEY, JSON.stringify(payload));
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ __vfxGameParams: payload }, '*');
+      }
+    } catch (e) {}
+    return payload;
+  }
   function readSaved() {
     const st = store(); if (!st) return null;
     try {
@@ -4169,8 +4186,9 @@
     activeSlot = slot.id;
     if (!writeSlots()) { setSaveState('保存失败：方案库写入被拒绝', false); return; }
     mirrorSaved(slot.params, when);                      // 兼容旧版 / 刷新后的单组入口
+    publishGameParams(slot.params, 'editor-save');       // F194：同一份参数同步进游戏
     renderSlots();
-    setSaveState('已保存「' + slot.name + '」 · ' + when, true);
+    setSaveState('已保存「' + slot.name + '」 · ' + when + ' · 已同步游戏', true);
   }
   // 下拉选中一套 = 立刻载入它的全部参数（这就是「切换方案」）
   function switchSlot() {
@@ -4194,6 +4212,7 @@
     applyCommon(PANEL_PARAMS[commonKey]);
     writeSlots();
     mirrorSaved(slot.params, slot.savedAt);
+    publishGameParams(slot.params, 'editor-slot');       // F194：切换方案同样要让游戏跟着改
     renderSlots();
     setSaveState('已切换到「' + slot.name + '」' + (slot.savedAt ? ' · ' + slot.savedAt : ''), true);
   }
@@ -4216,8 +4235,9 @@
     mergePanelParams(null, DEFAULTS);                     // 七个特效的通用参数一起回默认
     PANEL_READY = true;
     applyCommon(PANEL_PARAMS[commonKey]);
+    publishGameParams(DEFAULTS, 'editor-reset');         // F194：恢复默认也同步给游戏
     renderSlots();
-    setSaveState('已恢复默认 · 已存的 ' + SLOTS.length + ' 套方案仍保留，可从下拉切回', false);
+    setSaveState('已恢复默认 · 已同步游戏 · 已存的 ' + SLOTS.length + ' 套方案仍保留，可从下拉切回', false);
   }
   function markDirty(e) {
     // 名字框 / 方案下拉 / 按钮不是参数控件，别把「起名字」误报成「参数改了没保存」
