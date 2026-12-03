@@ -3696,5 +3696,12 @@
       "lsrChargeSpin": "1.00",
       "lsrChargeBeat": "1.00"
     }
+  },
+  "assetSlots": {
+    "schema": 1,
+    "ts": 0,
+    "source": "default",
+    "mode": "auto",
+    "slots": {}
   }
 }
